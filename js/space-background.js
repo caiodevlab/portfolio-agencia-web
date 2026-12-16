@@ -5,6 +5,8 @@ export function initSpaceBackground() {
         return;
     }
 
+    const isMobile = window.innerWidth < 768;
+
     const container = document.createElement('div');
     container.id = 'space-canvas-container';
     container.style.position = 'fixed';
@@ -14,7 +16,7 @@ export function initSpaceBackground() {
     container.style.height = '100vh';
     container.style.zIndex = '-1';
     container.style.pointerEvents = 'none';
-    container.style.opacity = '0.9';
+    container.style.opacity = isMobile ? '0.7' : '0.9';
     document.body.prepend(container);
 
     // Scene, Camera, Renderer
@@ -24,9 +26,9 @@ export function initSpaceBackground() {
     const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
     camera.position.z = 15;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const renderer = new THREE.WebGLRenderer({ antialias: !isMobile, alpha: true, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1 : 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.3;
     container.appendChild(renderer.domElement);
@@ -35,21 +37,20 @@ export function initSpaceBackground() {
     const ambientLight = new THREE.AmbientLight(0x1a0f0a, 1.2);
     scene.add(ambientLight);
 
-    // Warm orange-red sun/rim light on the moon
     const sunLight = new THREE.DirectionalLight(0xff5722, 3.2);
     sunLight.position.set(25, 12, 20);
     scene.add(sunLight);
 
-    // Cool cyan fill light for contrast (Studio balance)
     const fillLight = new THREE.DirectionalLight(0x06b6d4, 1.8);
     fillLight.position.set(-20, -10, -10);
     scene.add(fillLight);
 
-    // Create High-Detail Procedural Moon with Cinematic Orange-Red Tone
-    const moonGeometry = new THREE.SphereGeometry(4.8, 128, 128);
+    // Optimized Moon geometry for mobile vs desktop
+    const moonSegments = isMobile ? 32 : 128;
+    const moonGeometry = new THREE.SphereGeometry(4.8, moonSegments, moonSegments);
     
     const moonMaterial = new THREE.MeshStandardMaterial({
-        color: 0xff7043, // Warm vibrant orange-red base tint
+        color: 0xff7043,
         emissive: 0x3d1400,
         emissiveIntensity: 0.3,
         roughness: 0.75,
@@ -61,7 +62,7 @@ export function initSpaceBackground() {
     textureLoader.load(
         'https://images.unsplash.com/photo-1522030299830-16b8d3d049fe?auto=format&fit=crop&q=80&w=1536',
         (texture) => {
-            texture.anisotropy = 16;
+            texture.anisotropy = isMobile ? 4 : 16;
             moonMaterial.map = texture;
             moonMaterial.needsUpdate = true;
         },
@@ -72,11 +73,11 @@ export function initSpaceBackground() {
     );
 
     const moon = new THREE.Mesh(moonGeometry, moonMaterial);
-    moon.position.set(6.5, 0.8, -3);
+    moon.position.set(isMobile ? 0 : 6.5, isMobile ? 3.5 : 0.8, -3);
     scene.add(moon);
 
-    // Atmospheric Orange Glow Halo around the moon
-    const haloGeometry = new THREE.SphereGeometry(5.2, 64, 64);
+    // Atmospheric Orange Glow Halo
+    const haloGeometry = new THREE.SphereGeometry(5.2, isMobile ? 32 : 64, isMobile ? 32 : 64);
     const haloMaterial = new THREE.ShaderMaterial({
         vertexShader: `
             varying vec3 vNormal;
@@ -100,8 +101,8 @@ export function initSpaceBackground() {
     moonHalo.position.copy(moon.position);
     scene.add(moonHalo);
 
-    // Starfield Particles with Orange/Cyan Sparks
-    const particlesCount = 1800;
+    // Starfield Particles (optimized count for mobile)
+    const particlesCount = isMobile ? 300 : 1800;
     const particlesGeometry = new THREE.BufferGeometry();
     const particlesPositions = new Float32Array(particlesCount * 3);
     const particlesColors = new Float32Array(particlesCount * 3);
