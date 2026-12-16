@@ -140,6 +140,34 @@ code, pre, .font-mono {
 
 @media (max-width: 768px) {
     .cursor-dot, .cursor-ring { display: none !important; }
+
+    /* Reduzir padding excessivo em telas móveis */
+    .hero-glow, .py-24 { py-20 !important; }
+    .py-36 { py-32 !important; }
+    .py-48 { py-40 !important; }
+
+    /* Ajustar grids para mobile */
+    .grid-cols-2, .grid-cols-3, .grid-cols-4 {
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)) !important;
+        gap: 1rem !important;
+    }
+
+    /* Cards mobile-friendly */
+    .card-glass { padding: 1.5rem !important; margin-bottom: 1rem !important; }
+
+    /* Tipografia mobile */
+    .text-4xl { text-4xl !important; font-size: 1.875rem !important; }
+    .text-5xl { text-5xl !important; font-size: 1.75rem !important; }
+    .text-6xl { text-6xl !important; font-size: 1.5rem !important; }
+
+    /* Ajustes do botão flutuante WhatsApp */
+    .wa-float { bottom: 16px !important; right: 16px !important; padding: 12px !important; font-size: 12px !important; }
+}
+
+/* Ajustes específicos para o header mobile */
+@media (max-width: 640px) {
+    .h-20 { height: 16rem !important; }
+    .text-sm { font-size: 0.75rem !important; }
 }
 
 /* Floating WhatsApp Button for Mobile */
